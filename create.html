@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Create a recipe · Mohanika's Kitchen</title>
+<meta name="description" content="Share your own recipe on Mohanika's Kitchen. Fill in the form and see it exactly as it will look.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3f7a19">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="images/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="kitchen.css">
+<style>
+/* Recipe builder. Left: the form (every recipe has the same parts, in the same order).
+   Right (or the Preview tab on phones): the recipe exactly as it will look on the site. */
+:root{
+  --bg:#f6f7f2; --surface:#ffffff; --fg:#1d221c; --muted:#5d665a; --line:#dfe3d6; --field:#ffffff;
+  --corn:#f2b705; --corn-soft:#fdf1c4; --lime:#3f7a19; --lime-soft:#e5f1d8; --chili:#c4391c; --chili-soft:#f8e2d8; --heatc:#d9480f;
+  --on-accent:#ffffff; --shadow:0 1px 2px rgb(29 34 28 / .06), 0 10px 28px rgb(29 34 28 / .09);
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#141812; --surface:#1d231a; --fg:#eef1e8; --muted:#a3ad9d; --line:#323b2d; --field:#161b14;
+  --corn:#f5c531; --corn-soft:#3a3214; --lime:#8fcf5a; --lime-soft:#25331b; --chili:#ff7a57; --chili-soft:#3d221a; --heatc:#ff8a4c;
+  --on-accent:#141812; --shadow:0 1px 2px rgb(0 0 0 / .3), 0 10px 28px rgb(0 0 0 / .35); color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:17px/1.55 var(--body);padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+a{color:var(--lime)}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--corn);outline-offset:2px}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:14px;max-width:1180px;margin:0 auto}
+.topbar a{font-weight:700;text-decoration:none;color:var(--muted)}
+.demo{font:700 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--corn-soft);color:var(--fg);padding:5px 10px;border-radius:999px}
+
+.intro{max-width:1180px;margin:0 auto;padding-block:6px 18px}
+.eyebrow{font:700 .74rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--lime)}
+.intro h1{font-size:clamp(2rem,6vw,3rem);font-weight:800;margin-top:10px}
+.intro p{color:var(--muted);margin:10px 0 0;max-width:60ch}
+
+/* Phone tabs: Write / Preview */
+.tabs{position:sticky;top:0;z-index:15;background:var(--bg);padding-block:8px;border-bottom:1px solid var(--line);display:flex;gap:6px}
+.tabs button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px;font-weight:700;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tabs .n{font:700 .75rem var(--mono);opacity:.7;margin-left:4px}
+
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-top:16px}
+.pane[hidden]{display:none}
+@media (min-width:980px){
+  .tabs{display:none}
+  .layout{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+  .pane[hidden]{display:block}
+  #previewPane{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;border-radius:24px}
+}
+
+/* Form */
+fieldset{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:18px 16px 20px;margin:0 0 18px;min-width:0}
+legend{font:800 1.25rem var(--display);padding:0 6px;margin-left:-6px;display:flex;align-items:center;gap:10px}
+legend .num{width:28px;height:28px;border-radius:50%;background:var(--lime-soft);color:var(--lime);display:inline-grid;place-items:center;font:700 .85rem var(--mono)}
+.hint{color:var(--muted);font-size:.9rem;margin:2px 0 12px}
+.f{display:flex;flex-direction:column;gap:5px;margin-top:14px;min-width:0}
+.f > label,.f > .lab{font-weight:700;font-size:.95rem}
+.f .opt{font-weight:400;color:var(--muted);font-size:.85rem}
+input[type=text],input[type=number],input[type=url],select,textarea{width:100%;background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;min-height:46px}
+textarea{resize:vertical;min-height:84px;line-height:1.5}
+input:focus,select:focus,textarea:focus{border-color:var(--lime);outline:none;box-shadow:0 0 0 3px var(--lime-soft)}
+.err{color:var(--chili);font-size:.86rem;font-weight:700;display:none}
+.bad input,.bad textarea,.bad select{border-color:var(--chili)}
+.bad .err{display:block}
+.row{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.row2{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:420px){.row{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+.count{font:500 .75rem var(--mono);color:var(--muted);align-self:flex-end}
+
+/* Chip pickers */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1.5px solid var(--line);background:var(--field);border-radius:999px;padding:8px 13px;font-weight:700;font-size:.92rem;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.chips button[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--on-accent)}
+.chips button .e{font-size:1.05em}
+
+/* Photo */
+.photo{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center}
+.photo .ph{aspect-ratio:1;border-radius:14px;background:var(--corn-soft) center/cover no-repeat;border:1.5px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-size:.8rem;text-align:center;padding:6px}
+.photo .ph.has{border-style:solid}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;min-height:44px;text-decoration:none;color:var(--fg)}
+.btn:hover{border-color:var(--lime)}
+.btn.primary{background:var(--lime);border-color:var(--lime);color:var(--on-accent)}
+.btn.small{min-height:36px;padding:6px 10px;font-size:.88rem}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:.93rem}
+.check input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--lime)}
+
+/* Ingredient and step rows */
+.items{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.item{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);position:relative}
+.item .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.item .idx{font:700 .78rem var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.item .acts{display:flex;gap:4px}
+.icon{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:inline-grid;place-items:center;cursor:pointer;color:var(--muted)}
+.icon:hover{color:var(--fg);border-color:var(--fg)}
+.icon:disabled{opacity:.35;cursor:default}
+.ing-grid{display:grid;grid-template-columns:76px 110px minmax(0,1fr);gap:8px}
+@media (max-width:480px){.ing-grid{grid-template-columns:70px 96px minmax(0,1fr)}.ing-grid .name{grid-column:1/-1}}
+.ing-grid .note{grid-column:1/-1}
+.add{margin-top:12px;width:100%;border-style:dashed}
+.sublab{font-weight:700;font-size:.85rem;margin:10px 0 6px}
+.heatpick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.heatpick button{border:1.5px solid var(--line);background:var(--field);border-radius:10px;padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font:700 .64rem var(--mono);text-transform:uppercase;min-height:52px}
+.heatpick button[aria-pressed="true"]{border-color:var(--heatc);background:var(--chili-soft);color:var(--heatc)}
+.bars{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.bars i{width:4px;border-radius:2px;background:var(--line)}
+.bars i:nth-child(1){height:6px}.bars i:nth-child(2){height:8px}.bars i:nth-child(3){height:10px}.bars i:nth-child(4){height:12px}.bars i:nth-child(5){height:14px}
+.bars i.on{background:var(--heatc)}
+.stirtimer{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;margin-top:8px}
+
+/* Ready-to-send checklist */
+.todo{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:.93rem}
+.todo li{display:flex;gap:8px;align-items:center}
+.todo li::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none}
+.todo li.ok{color:var(--muted)}
+.todo li.ok::before{background:var(--lime);border-color:var(--lime);box-shadow:inset 0 0 0 3px var(--surface)}
+.todo a{color:inherit}
+.sendbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sendbar .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.sendbar .st{flex:1;min-width:0;font-size:.85rem;color:var(--muted);line-height:1.35}
+.sendbar .st b{color:var(--fg);display:block;font-size:.95rem}
+.saved{font:500 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+
+/* Sent */
+.done{max-width:620px;margin:30px auto;text-align:center;display:none}
+.done.show{display:block}
+.done .big{width:72px;height:72px;border-radius:50%;background:var(--lime-soft);color:var(--lime);display:grid;place-items:center;margin:0 auto 14px}
+.done p{color:var(--muted)}
+.btn:disabled{opacity:.6;cursor:wait}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="gutter">
+  <nav class="topbar" aria-label="Site">
+    <a href="./">← All recipes</a>
+  </nav>
+
+  <div id="builder">
+  <header class="intro">
+    <div class="eyebrow">Share your recipe</div>
+    <h1>Create a recipe</h1>
+    <p>Fill in each part and watch your recipe take shape. Every recipe on Mohanika's Kitchen uses the same layout, so yours gets Start cooking, timers and servings scaling too. Mohan reads every recipe before it goes live.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Write or preview">
+    <button type="button" role="tab" id="tabW" aria-selected="true" aria-controls="formPane">Write</button>
+    <button type="button" role="tab" id="tabP" aria-selected="false" aria-controls="previewPane">Preview<span class="n" id="tabN"></span></button>
+  </div>
+
+  <div class="layout">
+  <form class="pane" id="formPane" novalidate autocomplete="on">
+    <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>Leave empty <input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <fieldset id="secYou">
+      <legend><span class="num">1</span>About you</legend>
+      <p class="hint">Shown at the top of your recipe as "Created by".</p>
+      <div class="f" data-req="name">
+        <label for="byName">Your name</label>
+        <input type="text" id="byName" name="name" autocomplete="name" maxlength="60" placeholder="e.g. Sita Sharma">
+        <span class="err">Add your name so people know who made it.</span>
+      </div>
+      <div class="row2">
+        <div class="f"><label for="byFrom">From <span class="opt">optional</span></label>
+          <input type="text" id="byFrom" maxlength="40" placeholder="e.g. Kathmandu"></div>
+        <div class="f"><label for="byLink">Instagram or website <span class="opt">optional</span></label>
+          <input type="text" id="byLink" maxlength="120" placeholder="@yourname" autocapitalize="off" autocorrect="off"></div>
+      </div>
+    </fieldset>
+
+    <fieldset id="secDish">
+      <legend><span class="num">2</span>The dish</legend>
+      <div class="f" data-req="title">
+        <label for="title">Recipe name</label>
+        <input type="text" id="title" maxlength="60" placeholder="e.g. Aloo Sadeko (spicy potato salad)">
+        <span class="err">Give your recipe a name.</span>
+      </div>
+      <div class="f"><label for="local">Name in Nepali or another language <span class="opt">optional</span></label>
+        <input type="text" id="local" maxlength="40" placeholder="e.g. आलु सादेको"></div>
+      <div class="f" data-req="desc">
+        <label for="desc">Describe it in a sentence or two</label>
+        <textarea id="desc" maxlength="200" placeholder="What does it taste like, and when do you make it?"></textarea>
+        <span class="count" id="descN">0 / 200</span>
+        <span class="err">Add a short description (at least 20 characters).</span>
+      </div>
+      <div class="f" data-req="course">
+        <span class="lab" id="courseL">What is it?</span>
+        <div class="chips" id="course" role="group" aria-labelledby="courseL" data-one></div>
+        <span class="err">Pick one.</span>
+      </div>
+      <div class="f">
+        <span class="lab" id="whenL">When is it for? <span class="opt">pick any</span></span>
+        <div class="chips" id="when" role="group" aria-labelledby="whenL"></div>
+      </div>
+      <div class="row2">
+        <div class="f"><label for="cuisine">Cuisine</label>
+          <select id="cuisine"><option value="">Choose…</option></select></div>
+        <div class="f"><span class="lab" id="spiceL">Spice</span>
+          <div class="chips" id="spice" role="group" aria-labelledby="spiceL" data-one></div></div>
+      </div>
+      <div class="f">
+        <span class="lab" id="dietL">Diet <span class="opt">optional</span></span>
+        <div class="chips" id="diet" role="group" aria-labelledby="dietL"></div>
+      </div>
+      <div class="row">
+        <div class="f" data-req="prep"><label for="prep">Prep (min)</label><input type="number" id="prep" inputmode="numeric" min="0" max="1440" placeholder="15"><span class="err">Needed.</span></div>
+        <div class="f" data-req="cook"><label for="cook">Cook (min)</label><input type="number" id="cook" inputmode="numeric" min="0" max="1440" placeholder="30"><span class="err">Needed.</span></div>
+        <div class="f" data-req="serves"><label for="serves">Serves</label><input type="number" id="serves" inputmode="numeric" min="1" max="50" placeholder="4"><span class="err">Needed.</span></div>
+      </div>
+      <div class="f">
+        <span class="lab">Photo <span class="opt">optional, but recipes with a photo get cooked more</span></span>
+        <div class="photo">
+          <div class="ph" id="phBox">No photo yet</div>
+          <div>
+            <label class="btn" for="photo">Choose a photo</label>
+            <input type="file" id="photo" accept="image/*" hidden>
+            <button type="button" class="btn small" id="phDel" hidden>Remove</button>
+          </div>
+        </div>
+        <label class="check" id="phOkWrap" hidden><input type="checkbox" id="phOk"> <span>I took this photo, or I have permission to share it.</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset id="secIng">
+      <legend><span class="num">3</span>Ingredients</legend>
+      <p class="hint">One ingredient per row, in the order you use them. Amounts scale automatically when people change servings.</p>
+      <div class="items" id="ings"></div>
+      <button type="button" class="btn add" id="addIng">+ Add ingredient</button>
+      <div class="f" data-req="ings"><span class="err">Add at least 2 ingredients with a name.</span></div>
+    </fieldset>
+
+    <fieldset id="secSteps">
+      <legend><span class="num">4</span>Steps</legend>
+      <p class="hint">For each step, set the stove heat, how often to stir, and a timer if it needs one. That's what makes Start cooking and the timers work.</p>
+      <div class="items" id="steps"></div>
+      <button type="button" class="btn add" id="addStep">+ Add step</button>
+      <div class="f" data-req="steps"><span class="err">Add at least 2 steps, each with a short title and what to do.</span></div>
+    </fieldset>
+
+    <fieldset id="secTips">
+      <legend><span class="num">5</span>Tips <span class="opt" style="font:400 .85rem var(--body);color:var(--muted)">optional</span></legend>
+      <p class="hint">Swaps, storage, how to serve it. One per line.</p>
+      <div class="f"><textarea id="tips" maxlength="600" placeholder="Keeps 3 days in the fridge.&#10;Use lime instead of lemon if you like."></textarea></div>
+    </fieldset>
+
+    <fieldset id="secSend">
+      <legend><span class="num">6</span>Send for review</legend>
+      <ul class="todo" id="todo"></ul>
+      <label class="check" data-req="agree" style="flex-wrap:wrap"><input type="checkbox" id="agree"> <span style="flex:1">This is my own recipe, and I'm happy for it to appear on Mohanika's Kitchen with my name.</span><span class="err" style="width:100%">Please tick this to send.</span></label>
+      <p class="hint" style="margin-top:12px">Your draft saves on this phone as you type, so you can finish later. <button type="button" class="btn small" id="clear">Start over</button></p>
+    </fieldset>
+  </form>
+
+  <section class="pane" id="previewPane" hidden aria-label="Preview">
+    <div class="preview">
+      <div class="pv-label"><span>Live preview</span><span>How it will look</span></div>
+      <article class="pv" id="pv"></article>
+    </div>
+  </section>
+  </div>
+  </div>
+
+  <section class="done" id="done" aria-live="polite">
+    <div class="big"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+    <h1>Thanks! Your recipe is with Mohan.</h1>
+    <p>He reads every recipe before it goes live. Once he approves it, it appears on the home page with your name on it.</p>
+    <p><a class="btn" href="./">Back to all recipes</a> <button type="button" class="btn" id="again">Share another recipe</button></p>
+  </section>
+</div>
+
+<div class="sendbar" id="sendbar">
+  <div class="in">
+    <div class="st"><b id="stT">Getting started</b><span id="stS"></span> <span class="saved" id="saved" aria-live="polite"></span></div>
+    <button type="button" class="btn primary" id="send">Send for review</button>
+  </div>
+</div>
+
+<script src="kitchen.js"></script>
+<script>
+"use strict";
+/* ---------- The fixed vocabulary every recipe uses ---------- */
+const { COURSE, WHEN, DIET, SPICE, CUISINE, UNITS, HEAT, HEATL, STIR, esc, lbl } = MK;
+
+const $ = (s, r = document) => r.querySelector(s);
+const KEY = "mk-draft";
+
+/* ---------- State (this exact object is what gets sent for review) ---------- */
+const blank = () => ({ v:1, by:{name:"",from:"",link:""}, title:"", local:"", desc:"", course:"", when:[], cuisine:"", spice:"mild", diet:[],
+  prep:"", cook:"", serves:"", photo:"", photoOk:false,
+  ing:[{amt:"",unit:"",name:"",note:""},{amt:"",unit:"",name:"",note:""},{amt:"",unit:"",name:"",note:""}],
+  steps:[{t:"",d:"",heat:"off",stir:"",min:""},{t:"",d:"",heat:"med",stir:"",min:""}],
+  tips:"", agree:false });
+let R;
+try { R = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { R = blank(); }
+const touched = new Set();   // fields the visitor has left at least once: errors show only then
+
+/* ---------- Chip pickers ---------- */
+function chips(id, list, key, one) {
+  const box = $("#" + id);
+  box.innerHTML = list.map(([v, a, b]) => `<button type="button" data-v="${v}" aria-pressed="false">${b ? `<span class="e" aria-hidden="true">${a}</span>${b}` : a}</button>`).join("");
+  const sync = () => box.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(one ? R[key] === b.dataset.v : R[key].includes(b.dataset.v))));
+  box.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const v = b.dataset.v;
+    if (one) R[key] = R[key] === v && key !== "spice" ? "" : v;
+    else R[key] = R[key].includes(v) ? R[key].filter(x => x !== v) : [...R[key], v];
+    touched.add(key); sync(); changed();
+  });
+  sync();
+}
+chips("course", COURSE, "course", true);
+chips("when", WHEN, "when", false);
+chips("diet", DIET, "diet", false);
+chips("spice", SPICE, "spice", true);
+$("#cuisine").insertAdjacentHTML("beforeend", CUISINE.map(c => `<option>${c}</option>`).join(""));
+
+/* ---------- Simple fields ---------- */
+const simple = { byName:["by","name"], byFrom:["by","from"], byLink:["by","link"], title:"title", local:"local", desc:"desc", cuisine:"cuisine", prep:"prep", cook:"cook", serves:"serves", tips:"tips" };
+for (const [id, k] of Object.entries(simple)) {
+  const el = $("#" + id);
+  el.value = Array.isArray(k) ? R[k[0]][k[1]] : R[k];
+  el.addEventListener("input", () => { if (Array.isArray(k)) R[k[0]][k[1]] = el.value; else R[k] = el.value; changed(); });
+  el.addEventListener("blur", () => { touched.add(Array.isArray(k) ? k[1] : k); validate(); });
+}
+$("#agree").checked = R.agree;
+$("#agree").addEventListener("change", e => { R.agree = e.target.checked; touched.add("agree"); changed(); });
+
+/* ---------- Photo: shrunk on the phone before saving, so uploads stay small ---------- */
+function showPhoto() {
+  const box = $("#phBox");
+  box.style.backgroundImage = R.photo ? `url(${R.photo})` : "";
+  box.classList.toggle("has", !!R.photo); box.textContent = R.photo ? "" : "No photo yet";
+  $("#phDel").hidden = !R.photo; $("#phOkWrap").hidden = !R.photo; $("#phOk").checked = R.photoOk;
+}
+$("#photo").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const s = Math.min(1, 1400 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    R.photo = c.toDataURL("image/jpeg", .82); URL.revokeObjectURL(img.src); showPhoto(); changed();
+  };
+  img.src = URL.createObjectURL(f);
+});
+$("#phDel").addEventListener("click", () => { R.photo = ""; R.photoOk = false; $("#photo").value = ""; showPhoto(); changed(); });
+$("#phOk").addEventListener("change", e => { R.photoOk = e.target.checked; changed(); });
+showPhoto();
+
+/* ---------- Ingredient and step lists ---------- */
+const ico = {
+  up:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+  dn:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  del:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+};
+const acts = (i, n, what) => `<div class="acts">
+  <button type="button" class="icon" data-act="up" aria-label="Move ${what} ${i+1} up" ${i ? "" : "disabled"}>${ico.up}</button>
+  <button type="button" class="icon" data-act="dn" aria-label="Move ${what} ${i+1} down" ${i < n-1 ? "" : "disabled"}>${ico.dn}</button>
+  <button type="button" class="icon" data-act="del" aria-label="Remove ${what} ${i+1}" ${n > 1 ? "" : "disabled"}>${ico.del}</button></div>`;
+
+function drawIngs() {
+  const n = R.ing.length;
+  $("#ings").innerHTML = R.ing.map((g, i) => `<div class="item" data-i="${i}">
+    <div class="top"><span class="idx">Ingredient ${i+1}</span>${acts(i, n, "ingredient")}</div>
+    <div class="ing-grid">
+      <input type="text" data-k="amt" value="${esc(g.amt)}" placeholder="2" inputmode="decimal" aria-label="Amount">
+      <select data-k="unit" aria-label="Unit">${UNITS.map(u => `<option value="${u}" ${u === g.unit ? "selected" : ""}>${u || "unit"}</option>`).join("")}</select>
+      <input class="name" type="text" data-k="name" value="${esc(g.name)}" placeholder="potatoes, boiled" aria-label="Ingredient">
+      <input class="note" type="text" data-k="note" value="${esc(g.note)}" placeholder="${i ? "Note (optional)" : "Note (optional), e.g. peeled and cubed"}" aria-label="Note">
+    </div></div>`).join("");
+}
+function drawSteps() {
+  const n = R.steps.length;
+  $("#steps").innerHTML = R.steps.map((s, i) => `<div class="item" data-i="${i}">
+    <div class="top"><span class="idx">Step ${i+1}</span>${acts(i, n, "step")}</div>
+    <input type="text" data-k="t" value="${esc(s.t)}" maxlength="50" placeholder="Short title, e.g. Fry the onions" aria-label="Step ${i+1} title">
+    <textarea data-k="d" maxlength="600" placeholder="What to do, and how it should look when it's ready." aria-label="Step ${i+1} instructions" style="margin-top:8px">${esc(s.d)}</textarea>
+    <div class="sublab">Stove heat</div>
+    <div class="heatpick" role="group" aria-label="Stove heat for step ${i+1}">${HEAT.map(([v, l, b]) =>
+      `<button type="button" data-heat="${v}" aria-pressed="${s.heat === v}"><span class="bars" aria-hidden="true">${[1,2,3,4,5].map(k => `<i class="${k <= b ? "on" : ""}"></i>`).join("")}</span>${l}</button>`).join("")}</div>
+    <div class="stirtimer">
+      <select data-k="stir" aria-label="How often to stir">${["", ...STIR].map(v => `<option value="${v}" ${v === s.stir ? "selected" : ""}>${v || "How often to stir?"}</option>`).join("")}</select>
+      <input type="number" data-k="min" value="${esc(s.min)}" min="0" max="600" inputmode="numeric" placeholder="Timer min" aria-label="Timer in minutes (optional)">
+    </div></div>`).join("");
+}
+function listEvents(boxId, arr, draw, fresh) {
+  const box = $("#" + boxId);
+  box.addEventListener("input", e => {
+    const it = e.target.closest(".item"), k = e.target.dataset.k; if (!it || !k) return;
+    R[arr][+it.dataset.i][k] = e.target.value; changed();
+  });
+  box.addEventListener("click", e => {
+    const it = e.target.closest(".item"); if (!it) return;
+    const i = +it.dataset.i, b = e.target.closest("button"); if (!b) return;
+    const L = R[arr];
+    if (b.dataset.heat) { L[i].heat = b.dataset.heat; b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); changed(); return; }
+    const a = b.dataset.act;
+    if (a === "up" && i > 0) [L[i-1], L[i]] = [L[i], L[i-1]];
+    else if (a === "dn" && i < L.length - 1) [L[i+1], L[i]] = [L[i], L[i+1]];
+    else if (a === "del" && L.length > 1) L.splice(i, 1);
+    else return;
+    draw(); changed();
+  });
+  box.addEventListener("focusout", () => { touched.add(arr === "ing" ? "ings" : "steps"); validate(); });
+}
+listEvents("ings", "ing", drawIngs);
+listEvents("steps", "steps", drawSteps);
+$("#addIng").addEventListener("click", () => { R.ing.push({amt:"",unit:"",name:"",note:""}); drawIngs(); changed(); $("#ings .item:last-child input").focus(); });
+$("#addStep").addEventListener("click", () => {
+  const last = R.steps[R.steps.length - 1];
+  R.steps.push({t:"",d:"",heat:last ? last.heat : "med",stir:"",min:""}); drawSteps(); changed(); $("#steps .item:last-child input").focus();
+});
+drawIngs(); drawSteps();
+
+/* ---------- Checks: what's still needed ---------- */
+function problems() {
+  const goodIng = R.ing.filter(g => g.name.trim()).length, goodSteps = R.steps.filter(s => s.t.trim() && s.d.trim().length >= 10).length;
+  return {
+    name: !R.by.name.trim(), title: !R.title.trim(), desc: R.desc.trim().length < 20, course: !R.course,
+    prep: R.prep === "", cook: R.cook === "", serves: !(+R.serves > 0),
+    ings: goodIng < 2, steps: goodSteps < 2 || R.steps.some(s => (s.t.trim() || s.d.trim()) && !(s.t.trim() && s.d.trim())),
+    agree: !R.agree, photo: !!R.photo && !R.photoOk
+  };
+}
+const TODO = [["name","Your name","#secYou"],["title","Recipe name","#secDish"],["desc","Short description","#secDish"],["course","What it is (starter, main…)","#secDish"],
+  ["prep","Prep and cook time, servings","#secDish"],["ings","At least 2 ingredients","#secIng"],["steps","At least 2 complete steps","#secSteps"],["photo","Photo permission ticked","#secDish"],["agree","Agree to share","#secSend"]];
+function validate(all) {
+  const p = problems();
+  document.querySelectorAll("[data-req]").forEach(el => {
+    const k = el.dataset.req;
+    el.classList.toggle("bad", !!p[k] && (all || touched.has(k)));
+  });
+  const list = TODO.filter(([k]) => k !== "photo" || R.photo);
+  const ok = k => k === "prep" ? !(p.prep || p.cook || p.serves) : !p[k];
+  $("#todo").innerHTML = list.map(([k, l, s]) => `<li class="${ok(k) ? "ok" : ""}">${ok(k) ? l : `<a href="${s}">${l}</a>`}</li>`).join("");
+  const left = list.filter(([k]) => !ok(k)).length;
+  $("#stT").textContent = left ? `${left} thing${left > 1 ? "s" : ""} left` : "Ready to send";
+  $("#stS").textContent = left ? "Tap Send to see what's missing." : "Mohan checks it first.";
+  return left === 0;
+}
+
+/* ---------- Preview: built from the same data, in the site's recipe layout ---------- */
+function render() { $("#pv").innerHTML = MK.previewHTML(R); }
+
+/* ---------- Save draft, update everything ---------- */
+let saveT = 0;
+function changed() {
+  render(); validate();
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(R)); $("#saved").textContent = "Draft saved"; }
+    catch (e) { $("#saved").textContent = "Couldn't save the draft"; }
+  }, 400);
+}
+$("#descN").textContent = `${R.desc.length} / 200`;
+$("#desc").addEventListener("input", () => { $("#descN").textContent = `${R.desc.length} / 200`; });
+
+/* ---------- Tabs (phones) ---------- */
+function tab(p) {
+  $("#tabW").setAttribute("aria-selected", String(!p)); $("#tabP").setAttribute("aria-selected", String(p));
+  $("#formPane").hidden = p; $("#previewPane").hidden = !p;
+  // Start each tab at its top (just under the sticky tabs), not at the other tab's scroll position.
+  const y = $(".layout").getBoundingClientRect().top + window.scrollY - $(".tabs").offsetHeight - 8;
+  if (window.scrollY > y) window.scrollTo({ top: y, behavior: "instant" });
+}
+$("#tabW").addEventListener("click", () => tab(false));
+$("#tabP").addEventListener("click", () => tab(true));
+
+/* ---------- Send (demo: nothing leaves the phone) ---------- */
+$("#send").addEventListener("click", () => {
+  if (!validate(true)) {
+    tab(false);
+    const first = document.querySelector("[data-req].bad");
+    if (first) { first.scrollIntoView({ behavior: "smooth", block: "center" }); const f = first.querySelector("input,textarea,button"); if (f) f.focus({ preventScroll: true }); }
+    return;
+  }
+  sendIt();
+});
+/* Send to the review queue. The draft stays on the phone until the server says it arrived. */
+let sending = false;
+async function sendIt() {
+  if (sending) return;
+  if (!MK.READY) return sendError("Recipe sharing opens very soon. Your draft is saved on this phone, so you can send it then.");
+  if (!navigator.onLine) return sendError("You're offline. Your draft is saved on this phone; send it when you're back online.");
+  sending = true; const btn = $("#send"); btn.disabled = true; btn.textContent = "Sending…";
+  try {
+    const res = await fetch(MK.API + "api/recipes", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ recipe: R, website: $("#website").value })
+    });
+    let data = {}; try { data = await res.json(); } catch (e) {}
+    if (!res.ok || !data.ok) throw new Error(data.error || "The recipe didn't go through. Please try again in a moment.");
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    $("#builder").hidden = true; $("#sendbar").hidden = true; $("#done").classList.add("show"); window.scrollTo(0, 0);
+  } catch (err) {
+    sendError(err && err.message && !/fetch|network|load failed/i.test(err.message) ? err.message : "Couldn't reach the kitchen. Check your connection and try again; your draft is saved.");
+  } finally { sending = false; btn.disabled = false; btn.textContent = "Send for review"; }
+}
+function sendError(msg) {
+  $("#stT").textContent = "Not sent yet"; $("#stS").textContent = msg; $("#stT").style.color = "var(--chili)";
+  setTimeout(() => { $("#stT").style.color = ""; }, 8000);
+}
+$("#again").addEventListener("click", () => { location.reload(); });
+
+let armed = 0;
+$("#clear").addEventListener("click", e => {
+  if (Date.now() - armed > 4000) { armed = Date.now(); e.target.textContent = "Tap again to clear everything"; setTimeout(() => e.target.textContent = "Start over", 4000); return; }
+  localStorage.removeItem(KEY); location.reload();
+});
+
+render(); validate();
+</script>
+</body>
+</html>

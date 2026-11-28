@@ -103,6 +103,24 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.06}
 .soon .dots i:nth-child(2){background:var(--lime)}.soon .dots i:nth-child(3){background:var(--chili)}
 .soon h3{font-size:1.3rem}
 
+/* Category filters: one swipeable row on phones */
+.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 18px;padding:2px 16px 6px;scroll-snap-type:x proximity}
+.filters::-webkit-scrollbar{display:none}
+.filters button{flex:none;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 14px;font:700 .9rem var(--body);cursor:pointer;scroll-snap-align:start;white-space:nowrap}
+.filters button[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.filters .fl{flex:none;align-self:center;font:700 .68rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-left:6px}
+@media (min-width:900px){.filters{flex-wrap:wrap;overflow:visible;margin:0 0 18px;padding:0}}
+.nomatch{color:var(--muted);margin:-6px 0 16px}
+.card[hidden]{display:none}
+.card .by{font-size:.88rem;color:var(--muted);margin:-4px 0 0}
+.card .by strong{color:var(--fg)}
+.card .noph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.card .noph i{width:22px;height:30px;border-radius:50%;background:var(--corn)}
+.card .noph i:nth-child(2){background:var(--lime);transform:translateY(-8px)}.card .noph i:nth-child(3){background:var(--chili)}
+.card.create{border-color:var(--lime);background:var(--lime-soft);border-style:dashed}
+.card.create:hover{transform:translateY(-4px);border-color:var(--lime)}
+.card.create .go{margin-top:6px}
+
 /* How it works */
 .how{background:var(--lime-soft);border-radius:26px;padding:clamp(22px,4vw,36px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-bottom:56px}
 @media (max-width:760px){.how{grid-template-columns:1fr}}
@@ -146,10 +164,31 @@ footer{border-top:1px solid var(--line);padding-block:24px 44px;color:var(--mute
   <section class="sec" id="recipes" aria-labelledby="rh">
     <div class="sec-head">
       <h2 id="rh">Recipes</h2>
-      <span class="count">3 recipes · more coming</span>
+      <span class="count" id="rcount">3 recipes</span>
     </div>
+    <div class="filters" role="group" aria-label="Filter recipes">
+      <button type="button" data-f="" aria-pressed="true">All</button>
+      <span class="fl">What</span>
+      <button type="button" data-f="starter" aria-pressed="false">🥟 Starters</button>
+      <button type="button" data-f="main" aria-pressed="false">🍛 Mains</button>
+      <button type="button" data-f="side" aria-pressed="false">🥗 Sides</button>
+      <button type="button" data-f="dessert" aria-pressed="false">🍮 Desserts</button>
+      <button type="button" data-f="drink" aria-pressed="false">🥤 Drinks</button>
+      <button type="button" data-f="sauce" aria-pressed="false">🌶️ Sauces</button>
+      <span class="fl">When</span>
+      <button type="button" data-f="breakfast" aria-pressed="false">☀️ Breakfast</button>
+      <button type="button" data-f="lunch" aria-pressed="false">🥪 Lunch</button>
+      <button type="button" data-f="dinner" aria-pressed="false">🌙 Dinner</button>
+      <button type="button" data-f="latenight" aria-pressed="false">🦉 Late night</button>
+      <button type="button" data-f="gamenight" aria-pressed="false">🏟️ Game night</button>
+      <button type="button" data-f="party" aria-pressed="false">🎉 Party</button>
+      <button type="button" data-f="festival" aria-pressed="false">🪔 Festival</button>
+      <button type="button" data-f="quick" aria-pressed="false">⚡ Quick</button>
+      <button type="button" data-f="veg" aria-pressed="false">🌱 Vegetarian</button>
+    </div>
+    <p class="nomatch" id="nomatch" hidden>No recipes here yet. Be the first: <a href="create.html">create one</a>.</p>
     <div class="grid">
-      <a class="card" href="corn-salsa.html">
+      <a class="card" href="corn-salsa.html" data-tags="starter side lunch gamenight party quick veg vegan gf">
         <div class="ph">
           <img src="images/corn-salsa.jpg" alt="Corn salsa in a white dish with tortilla chips" loading="lazy">
           <span class="badge">Chipotle copycat</span>
@@ -160,7 +199,7 @@ footer{border-top:1px solid var(--line);padding-block:24px 44px;color:var(--mute
           <div class="meta"><span>5 min</span><span>No cooking</span><span>Serves 6</span><span>Mild</span></div>
         </div>
       </a>
-      <a class="card" href="chicken-keema.html">
+      <a class="card" href="chicken-keema.html" data-tags="main lunch dinner mealprep gf">
         <div class="ph">
           <img src="images/keema-card.jpg" alt="Chicken keema in a red bowl" loading="lazy">
           <span class="badge">Indian · Nepali</span>
@@ -171,7 +210,7 @@ footer{border-top:1px solid var(--line);padding-block:24px 44px;color:var(--mute
           <div class="meta"><span>45 min</span><span>Serves 4</span><span>Spicy</span></div>
         </div>
       </a>
-      <a class="card" href="chili-oil.html">
+      <a class="card" href="chili-oil.html" data-tags="sauce latenight gamenight vegan gf">
         <div class="ph">
           <img src="images/chili-oil-card.jpg" alt="Chili oil dripping from a spoon into a glass jar" loading="lazy">
           <span class="badge">Nepali · Condiment</span>
@@ -182,11 +221,12 @@ footer{border-top:1px solid var(--line);padding-block:24px 44px;color:var(--mute
           <div class="meta"><span>20 min</span><span>About 2 cups</span><span>Hot</span></div>
         </div>
       </a>
-      <div class="card soon">
+      <a class="card soon create" href="create.html" data-always>
         <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-        <h3>More recipes on the way</h3>
-        <p>New dishes from my kitchen are coming. Check back soon.</p>
-      </div>
+        <h3>Share your own recipe</h3>
+        <p>Fill in a simple form and see it take shape as you type. Your name goes on it as the creator.</p>
+        <span class="go">+ Create a recipe</span>
+      </a>
     </div>
   </section>
 
@@ -214,9 +254,47 @@ footer{border-top:1px solid var(--line);padding-block:24px 44px;color:var(--mute
   </footer>
 </div>
 </div>
+<script src="kitchen.js"></script>
 <script>
 document.querySelectorAll("img").forEach(img=>img.addEventListener("error",()=>img.parentElement.classList.add("nophoto")));
 try{document.getElementById("yr").textContent=new Date().getFullYear()}catch(e){}
+/* Category filter: each recipe card lists its categories in data-tags. */
+(()=>{
+  const box=document.querySelector(".filters"); if(!box) return;
+  const none=document.getElementById("nomatch"), count=document.getElementById("rcount");
+  let current="";
+  function apply(f){
+    current=f; let n=0;
+    const cards=[...document.querySelectorAll(".grid .card[data-tags]")];
+    cards.forEach(c=>{const on=!f||c.dataset.tags.split(" ").includes(f); c.hidden=!on; if(on) n++;});
+    box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===f)));
+    none.hidden=n>0; count.textContent=n+(n===1?" recipe":" recipes");
+  }
+  box.addEventListener("click",e=>{const b=e.target.closest("button"); if(b) apply(b.dataset.f);});
+  window.mkFilter=()=>apply(current);
+})();
+/* Recipes shared by visitors (approved by Mohan), from the recipe API. Shown after Mohan's own. */
+(async()=>{
+  if(!MK.READY){ const c=document.querySelector(".grid .card.create"); if(c) c.remove(); const n=document.getElementById("nomatch"); if(n) n.textContent="No recipes here yet."; return; }
+  try{
+    const res=await fetch(MK.API+"api/recipes"); if(!res.ok) return;
+    const {recipes}=await res.json(); if(!recipes||!recipes.length) return;
+    const esc=MK.esc, before=document.querySelector(".grid .card.create");
+    const html=recipes.map(r=>{
+      const total=(+r.prep||0)+(+r.cook||0), spice=r.spice&&r.spice!=="none"?MK.lbl(MK.SPICE,r.spice):"";
+      const course=MK.lbl(MK.COURSE,r.course);
+      return `<a class="card shared" href="recipe.html?id=${encodeURIComponent(r.id)}" data-tags="${esc(r.tags)}">
+        <div class="ph">${r.photo?`<img src="${esc(MK.API+r.photo)}" alt="${esc(r.title)}" loading="lazy">`:`<div class="noph" aria-hidden="true"><i></i><i></i><i></i></div>`}
+          <span class="badge">${esc(course||"Shared recipe")}</span></div>
+        <div class="body"><h3>${esc(r.title)}</h3>
+          <p class="by">Shared by <strong>${esc(r.creator)}</strong>${r.from?` · ${esc(r.from)}`:""}</p>
+          <p>${esc(r.desc)}</p>
+          <div class="meta">${total?`<span>${total} min</span>`:""}<span>Serves ${+r.serves}</span>${spice?`<span>${esc(spice)}</span>`:""}</div></div></a>`;}).join("");
+    before.insertAdjacentHTML("beforebegin",html);
+    document.querySelectorAll(".card.shared img").forEach(img=>img.addEventListener("error",()=>img.parentElement.classList.add("nophoto")));
+    window.mkFilter&&window.mkFilter();
+  }catch(e){}
+})();
 </script>
 <script src="install.js" defer></script>
 <script src="music.js" defer></script>

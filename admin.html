@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Review recipes · Mohanika's Kitchen</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#3f7a19">
+<link rel="apple-touch-icon" href="images/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="kitchen.css">
+<style>
+/* Admin: Mohan reviews visitor recipes. Waiting = sent but not shown anywhere; Live = on the site.
+   The admin key is checked by the API on every request; this page only remembers it on this device. */
+:root{
+  --bg:#f6f7f2; --surface:#ffffff; --fg:#1d221c; --muted:#5d665a; --line:#dfe3d6; --field:#ffffff;
+  --corn:#f2b705; --corn-soft:#fdf1c4; --lime:#3f7a19; --lime-soft:#e5f1d8; --chili:#c4391c; --chili-soft:#f8e2d8; --heatc:#d9480f;
+  --on-accent:#ffffff; --shadow:0 1px 2px rgb(29 34 28 / .06), 0 10px 28px rgb(29 34 28 / .09);
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#141812; --surface:#1d231a; --fg:#eef1e8; --muted:#a3ad9d; --line:#323b2d; --field:#161b14;
+  --corn:#f5c531; --corn-soft:#3a3214; --lime:#8fcf5a; --lime-soft:#25331b; --chili:#ff7a57; --chili-soft:#3d221a; --heatc:#ff8a4c;
+  --on-accent:#141812; --shadow:0 1px 2px rgb(0 0 0 / .3), 0 10px 28px rgb(0 0 0 / .35); color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:17px/1.55 var(--body);
+  padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--corn);outline-offset:2px}
+main{max-width:760px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:6px 14px}
+.top a{font-weight:700;text-decoration:none;color:var(--muted)}
+.eyebrow{font:700 .74rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--lime)}
+h1.page{font-size:clamp(1.9rem,6vw,2.6rem);font-weight:800;margin:8px 0 4px}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 14px;font-weight:700;cursor:pointer;min-height:44px;text-decoration:none;color:var(--fg)}
+.btn:hover{border-color:var(--lime)}
+.btn.primary{background:var(--lime);border-color:var(--lime);color:var(--on-accent)}
+.btn.danger{color:var(--chili)}
+.btn.danger.armed{background:var(--chili);border-color:var(--chili);color:#fff}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.small{min-height:38px;padding:6px 12px;font-size:.92rem}
+
+/* Unlock */
+.gate{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:16px}
+.gate label{font-weight:700;display:block;margin-bottom:6px}
+.gate input[type=password]{width:100%;background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;min-height:46px}
+.gate input:focus{border-color:var(--lime);outline:none;box-shadow:0 0 0 3px var(--lime-soft)}
+.gate .row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.check{display:flex;gap:8px;align-items:center;font-size:.93rem}
+.check input{width:20px;height:20px;accent-color:var(--lime)}
+.err{color:var(--chili);font-weight:700;font-size:.9rem;min-height:1.2em;margin-top:8px}
+
+/* Tabs and list */
+.tabs{display:flex;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg);padding-block:8px;border-bottom:1px solid var(--line);margin-top:10px}
+.tabs button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px;font-weight:700;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tabs .n{font:700 .78rem var(--mono);margin-left:6px;opacity:.8}
+.list{display:grid;gap:14px;margin-top:16px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.item .head{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px;align-items:center}
+.item .th{width:72px;height:72px;border-radius:12px;background:var(--corn-soft) center/cover no-repeat;display:grid;place-items:center;color:var(--muted);font-size:.72rem;text-align:center}
+.item h2{font-size:1.15rem;font-weight:800}
+.item .meta{font-size:.86rem;color:var(--muted);margin-top:2px}
+.item .acts{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}
+.item details{border-top:1px solid var(--line)}
+.item summary{cursor:pointer;padding:10px 12px;font-weight:700;color:var(--lime);list-style:none}
+.item summary::-webkit-details-marker{display:none}
+.item summary::before{content:"▸ ";}
+.item details[open] summary::before{content:"▾ ";}
+.item .pvwrap{padding:0 12px 14px}
+.empty{color:var(--muted);text-align:center;padding:40px 10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);width:max-content;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;box-shadow:var(--shadow);z-index:20;max-width:min(560px,calc(100% - 32px))}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a href="./">← Site</a>
+    <button type="button" class="btn small" id="lock" hidden>Lock</button>
+  </div>
+  <div class="eyebrow">Admin</div>
+  <h1 class="page">Review recipes</h1>
+  <p class="muted" id="intro">Recipes visitors send wait here until you approve them. Only you can approve or delete.</p>
+
+  <form class="gate" id="gate" autocomplete="off">
+    <label for="key">Admin key</label>
+    <input type="password" id="key" autocomplete="current-password" spellcheck="false" autocapitalize="off">
+    <div class="row">
+      <button type="submit" class="btn primary">Unlock</button>
+      <label class="check"><input type="checkbox" id="remember" checked> Remember on this device</label>
+    </div>
+    <div class="err" id="gateErr" aria-live="polite"></div>
+  </form>
+
+  <section id="panel" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tPending" aria-selected="true">Waiting<span class="n" id="nPending"></span></button>
+      <button type="button" role="tab" id="tApproved" aria-selected="false">Live<span class="n" id="nApproved"></span></button>
+    </div>
+    <div class="list" id="list" aria-live="polite"></div>
+  </section>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script src="kitchen.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = MK.esc;
+const KEYNAME = "mk-admin-key";
+let key = "", status = "pending", blobs = [];
+try { key = localStorage.getItem(KEYNAME) || sessionStorage.getItem(KEYNAME) || ""; } catch (e) {}
+
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 3500);
+}
+async function api(path, opts = {}) {
+  const res = await fetch(MK.API + path, { ...opts, headers: { ...(opts.headers || {}), authorization: "Bearer " + key } });
+  let data = {}; try { data = res.headers.get("content-type")?.includes("json") ? await res.json() : {}; } catch (e) {}
+  if (res.status === 401) { forget(); throw new Error("That admin key isn't right."); }
+  if (!res.ok || data.ok === false) throw new Error(data.error || "Something went wrong. Try again.");
+  return { res, data };
+}
+function forget() {
+  key = ""; try { localStorage.removeItem(KEYNAME); sessionStorage.removeItem(KEYNAME); } catch (e) {}
+  $("#panel").hidden = true; $("#gate").hidden = false; $("#lock").hidden = true;
+}
+const ago = ms => {
+  const m = Math.round((Date.now() - ms) / 60000);
+  if (m < 1) return "just now"; if (m < 60) return m + " min ago";
+  const h = Math.round(m / 60); if (h < 48) return h + " h ago";
+  return new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+};
+
+/* Photos need the admin key, so they're fetched and shown as local blob: images. */
+async function photoUrl(path) {
+  try {
+    const res = await fetch(MK.API + path, { headers: { authorization: "Bearer " + key } });
+    if (!res.ok) return "";
+    const u = URL.createObjectURL(await res.blob()); blobs.push(u); return u;
+  } catch (e) { return ""; }
+}
+
+async function load() {
+  const list = $("#list");
+  list.innerHTML = `<p class="empty">Loading…</p>`;
+  blobs.forEach(u => URL.revokeObjectURL(u)); blobs = [];
+  let data;
+  try { ({ data } = await api("api/admin/recipes?status=" + status)); }
+  catch (e) { list.innerHTML = ""; if (!key) { $("#gateErr").textContent = e.message; } else list.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
+  $("#gate").hidden = true; $("#panel").hidden = false; $("#lock").hidden = false; $("#gateErr").textContent = "";
+  $("#nPending").textContent = data.counts.pending || 0;
+  $("#nApproved").textContent = data.counts.approved || 0;
+  if (!data.recipes.length) {
+    list.innerHTML = `<p class="empty">${status === "pending" ? "Nothing waiting. New recipes show up here." : "No visitor recipes are live yet."}</p>`;
+    return;
+  }
+  list.innerHTML = data.recipes.map(r => `
+    <article class="item" data-id="${esc(r.id)}" data-title="${esc(r.title)}">
+      <div class="head">
+        <div class="th" data-photo="${r.photo ? esc(r.photo) : ""}">${r.photo ? "" : "No photo"}</div>
+        <div><h2>${esc(r.title)}</h2>
+          <div class="meta">by ${esc(r.by.name)}${r.by.from ? " · " + esc(r.by.from) : ""} · ${status === "pending" ? "sent " + ago(r.createdAt) : "live since " + ago(r.approvedAt)}</div>
+          <div class="meta">${esc([MK.lbl(MK.COURSE, r.course), ...r.when.map(w => MK.lbl(MK.WHEN, w))].filter(Boolean).join(" · "))}</div></div>
+      </div>
+      <div class="acts">
+        ${status === "pending"
+          ? `<button type="button" class="btn primary small" data-act="approve">Approve</button>`
+          : `<a class="btn small" href="recipe.html?id=${encodeURIComponent(r.id)}" target="_blank" rel="noopener">View on site</a>
+             <button type="button" class="btn small" data-act="unpublish">Unpublish</button>`}
+        <button type="button" class="btn danger small" data-act="delete">Delete</button>
+      </div>
+      <details><summary>Read the whole recipe</summary><div class="pvwrap"><article class="pv"></article></div></details>
+    </article>`).join("");
+  // Fill previews and thumbnails.
+  const byId = Object.fromEntries(data.recipes.map(r => [r.id, r]));
+  for (const el of list.querySelectorAll(".item")) {
+    const r = byId[el.dataset.id], th = el.querySelector(".th");
+    const u = r.photo ? await photoUrl(r.photo) : "";
+    if (u) th.style.backgroundImage = `url('${u}')`;
+    el.querySelector(".pv").innerHTML = MK.previewHTML({ ...r, photo: u, tips: r.tips || "", local: r.local || "" });
+    el.querySelector(".pv .start")?.remove();
+  }
+}
+
+$("#gate").addEventListener("submit", e => {
+  e.preventDefault();
+  key = $("#key").value.trim();
+  if (!key) { $("#gateErr").textContent = "Enter the admin key."; return; }
+  try { ($("#remember").checked ? localStorage : sessionStorage).setItem(KEYNAME, key); } catch (e) {}
+  $("#key").value = "";
+  load();
+});
+$("#lock").addEventListener("click", () => { forget(); toast("Locked. The key was removed from this device."); });
+function tab(s) {
+  status = s;
+  $("#tPending").setAttribute("aria-selected", String(s === "pending"));
+  $("#tApproved").setAttribute("aria-selected", String(s === "approved"));
+  load();
+}
+$("#tPending").addEventListener("click", () => tab("pending"));
+$("#tApproved").addEventListener("click", () => tab("approved"));
+
+$("#list").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const item = b.closest(".item"), id = item.dataset.id, title = item.dataset.title, act = b.dataset.act;
+  if (act === "delete" && !b.classList.contains("armed")) {
+    b.classList.add("armed"); b.textContent = `Tap again to delete “${title}” for good`;
+    setTimeout(() => { if (b.isConnected) { b.classList.remove("armed"); b.textContent = "Delete"; } }, 5000);
+    return;
+  }
+  item.querySelectorAll("button").forEach(x => x.disabled = true);
+  try {
+    if (act === "approve") { await api(`api/admin/recipes/${id}/approve`, { method: "POST" }); toast(`“${title}” is live. The home page updates within a minute.`); }
+    if (act === "unpublish") { await api(`api/admin/recipes/${id}/unpublish`, { method: "POST" }); toast(`“${title}” is hidden and back in Waiting.`); }
+    if (act === "delete") { await api(`api/admin/recipes/${id}`, { method: "DELETE" }); toast(`“${title}” and its photo were deleted.`); }
+    load();
+  } catch (err) {
+    toast(err.message); item.querySelectorAll("button").forEach(x => x.disabled = false);
+  }
+});
+
+if (key) load();
+</script>
+</body>
+</html>

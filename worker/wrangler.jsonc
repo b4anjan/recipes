@@ -1,0 +1,25 @@
+{
+  // Mohanika's Kitchen API. Deployed by Cloudflare Workers Builds (repo b4anjan/recipes, root directory worker).
+  "name": "mohanikas-kitchen-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    // Websites allowed to call the API from a browser.
+    "ALLOWED_ORIGINS": "https://b4anjan.github.io,http://localhost:8765"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "mohanikas-kitchen", "database_id": "d70c202a-0133-4d9e-83fd-17577d40e6dc" }
+  ],
+  "r2_buckets": [
+    { "binding": "PHOTOS", "bucket_name": "mohanikas-kitchen-photos" }
+  ],
+  "ratelimits": [
+    // Per visitor, per Cloudflare location: 3 recipes a minute is plenty for a person, not for a spam bot.
+    { "name": "SUBMIT_LIMIT", "namespace_id": "2101", "simple": { "limit": 3, "period": 60 } },
+    // Wrong admin keys: 20 tries a minute, then wait.
+    { "name": "ADMIN_LIMIT", "namespace_id": "2102", "simple": { "limit": 20, "period": 60 } }
+  ]
+  // Secret (not in this file): ADMIN_KEY, set in the Cloudflare dashboard → this Worker → Settings → Variables and Secrets.
+}

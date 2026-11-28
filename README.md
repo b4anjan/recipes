@@ -31,6 +31,16 @@ Each page is a single HTML file with no build step, so it also works when opened
 - **Manifest**: `manifest.webmanifest` sets the app name, icons (separate "any" and "maskable" entries) and long-press shortcuts to each recipe on Android. When adding a recipe, add it to `shortcuts` too.
 - After changing `sw.js`, bump `CACHE` (for example `mk-v1` → `mk-v2`) so phones drop the old saved copies.
 
+## Recipes shared by visitors
+
+Anyone can share a recipe with **Create a recipe** (`create.html`): no sign-in, no email, nothing about the visitor is stored except the "Created by" name and the recipe itself. Every recipe has the same parts (about you, the dish, ingredients, steps with stove heat / stirring / timer, tips), so each one gets Start cooking, timers and servings scaling. An unfinished draft stays only on the visitor's phone.
+
+- Sent recipes wait in a review queue. Mohan opens `admin.html` (not linked anywhere), unlocks it with the admin key, and approves, unpublishes or deletes. Only approved recipes appear on the home page and at `recipe.html?id=…`.
+- Backend: Cloudflare (free plan, no pausing). Worker `worker/src/index.js` (API), D1 database `mohanikas-kitchen` (`worker/schema.sql`), R2 bucket `mohanikas-kitchen-photos`. Deployed by Cloudflare Workers Builds (the Worker is connected to this repo, root directory `worker`) on every push to `main`.
+- Until the Worker's address is set in `kitchen.js` (placeholder `WORKERS_SUBDOMAIN`), sharing is switched off: the home page hides the "Share your own recipe" card.
+- `kitchen.js` holds the shared lists (categories, units, heat levels), the API address and the recipe preview; `kitchen.css` the preview styles. The same lists are in `worker/src/index.js`: change both together.
+- Protection: the server re-checks every field, caps lengths and counts, accepts only JPEG/PNG/WebP photos up to 2.5 MB, limits each visitor to 3 sends a minute, holds at most 300 waiting recipes, and only answers browsers on this site. Visitor text is always shown as plain text.
+
 ## Adding a recipe
 
 1. Copy `corn-salsa.html` to a new file, for example `guacamole.html`.
