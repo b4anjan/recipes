@@ -120,6 +120,8 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.06}
 .card.create{border-color:var(--lime);background:var(--lime-soft);border-style:dashed}
 .card.create:hover{transform:translateY(-4px);border-color:var(--lime)}
 .card.create .go{margin-top:6px}
+.card.create{position:relative}
+.soonbadge{position:absolute;top:14px;right:14px;font:700 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--corn);color:#1d221c;padding:5px 10px;border-radius:999px}
 
 /* How it works */
 .how{background:var(--lime-soft);border-radius:26px;padding:clamp(22px,4vw,36px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-bottom:56px}
@@ -275,7 +277,7 @@ try{document.getElementById("yr").textContent=new Date().getFullYear()}catch(e){
 })();
 /* Recipes shared by visitors (approved by Mohan), from the recipe API. Shown after Mohan's own. */
 (async()=>{
-  if(!MK.READY){ const c=document.querySelector(".grid .card.create"); if(c) c.remove(); const n=document.getElementById("nomatch"); if(n) n.textContent="No recipes here yet."; return; }
+  if(!MK.READY){ const c=document.querySelector(".grid .card.create"); if(c){ c.classList.add("soon-on"); c.insertAdjacentHTML("afterbegin",'<span class="soonbadge">Coming soon</span>'); } return; }
   try{
     const res=await fetch(MK.API+"api/recipes"); if(!res.ok) return;
     const {recipes}=await res.json(); if(!recipes||!recipes.length) return;

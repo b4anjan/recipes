@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-11-28: recipes shared by visitors (sharing switches on once the Worker is deployed)
+- Until then: the "Share your own recipe" card shows a Coming soon badge; the form works (draft, preview, checks) with a Coming soon note, and Send explains that sending opens soon.
 - `create.html`: open form (no sign-in) in the site's fixed recipe format, live preview, draft kept on the phone, sends to the review queue.
 - `recipe.html?id=…`: page for approved visitor recipes with Start cooking, timers, servings scaling, heat and stir badges.
 - `admin.html`: Mohan's review page (admin key): Waiting / Live, approve, unpublish, delete (photo included).

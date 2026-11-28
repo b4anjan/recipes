@@ -37,7 +37,7 @@ Anyone can share a recipe with **Create a recipe** (`create.html`): no sign-in, 
 
 - Sent recipes wait in a review queue. Mohan opens `admin.html` (not linked anywhere), unlocks it with the admin key, and approves, unpublishes or deletes. Only approved recipes appear on the home page and at `recipe.html?id=…`.
 - Backend: Cloudflare (free plan, no pausing). Worker `worker/src/index.js` (API), D1 database `mohanikas-kitchen` (`worker/schema.sql`), R2 bucket `mohanikas-kitchen-photos`. Deployed by Cloudflare Workers Builds (the Worker is connected to this repo, root directory `worker`) on every push to `main`.
-- Until the Worker's address is set in `kitchen.js` (placeholder `WORKERS_SUBDOMAIN`), sharing is switched off: the home page hides the "Share your own recipe" card.
+- Until the Worker's address is set in `kitchen.js` (placeholder `WORKERS_SUBDOMAIN`), sharing is in "coming soon" mode: the home page card carries a Coming soon badge and the form can be filled in and previewed, but Send only explains that sending opens soon.
 - `kitchen.js` holds the shared lists (categories, units, heat levels), the API address and the recipe preview; `kitchen.css` the preview styles. The same lists are in `worker/src/index.js`: change both together.
 - Protection: the server re-checks every field, caps lengths and counts, accepts only JPEG/PNG/WebP photos up to 2.5 MB, limits each visitor to 3 sends a minute, holds at most 300 waiting recipes, and only answers browsers on this site. Visitor text is always shown as plain text.
 

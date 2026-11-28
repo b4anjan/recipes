@@ -42,6 +42,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .topbar a{font-weight:700;text-decoration:none;color:var(--muted)}
 .demo{font:700 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--corn-soft);color:var(--fg);padding:5px 10px;border-radius:999px}
 
+.soon{max-width:1180px;margin:4px auto 10px;background:var(--corn-soft);border:1.5px solid var(--corn);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;font-size:.93rem}
+.soon b{font:800 1rem var(--display)}
 .intro{max-width:1180px;margin:0 auto;padding-block:6px 18px}
 .eyebrow{font:700 .74rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--lime)}
 .intro h1{font-size:clamp(2rem,6vw,3rem);font-weight:800;margin-top:10px}
@@ -151,6 +153,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--lime);outline:none;bo
   </nav>
 
   <div id="builder">
+  <div class="soon" id="soonNote" hidden role="status">
+    <b>Coming soon: sharing recipes</b>
+    <span>You can try the whole form and the live preview now. Sending opens very soon; anything you fill in stays saved on this phone until then.</span>
+  </div>
   <header class="intro">
     <div class="eyebrow">Share your recipe</div>
     <h1>Create a recipe</h1>
@@ -508,7 +514,7 @@ async function sendIt() {
     $("#builder").hidden = true; $("#sendbar").hidden = true; $("#done").classList.add("show"); window.scrollTo(0, 0);
   } catch (err) {
     sendError(err && err.message && !/fetch|network|load failed/i.test(err.message) ? err.message : "Couldn't reach the kitchen. Check your connection and try again; your draft is saved.");
-  } finally { sending = false; btn.disabled = false; btn.textContent = "Send for review"; }
+  } finally { sending = false; btn.disabled = false; btn.textContent = MK.READY ? "Send for review" : "Send (coming soon)"; }
 }
 function sendError(msg) {
   $("#stT").textContent = "Not sent yet"; $("#stS").textContent = msg; $("#stT").style.color = "var(--chili)";
@@ -523,6 +529,10 @@ $("#clear").addEventListener("click", e => {
 });
 
 render(); validate();
+if (!MK.READY) {
+  $("#soonNote").hidden = false;
+  $("#send").textContent = "Send (coming soon)";
+}
 </script>
 </body>
 </html>
