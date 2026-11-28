@@ -1,0 +1,11 @@
+# Changelog
+
+## 2026-11-28: real phone app and offline mode
+- Service worker now registered on every page (the home page never registered it, so phones only got a home-screen shortcut with a browser badge, not an installed app).
+- `sw.js`: network first for pages and site files; each opened page is saved on the phone and opens with no signal; unseen pages show the new `offline.html` (lists saved recipes, reloads when back online). Weak Wi-Fi: saved page after 4 s. Timer notifications unchanged.
+- New `install.js`: install banner at the top of every page (Android: browser install dialog; iPhone: Share → Add to Home Screen steps; Android Firefox: ⋮ menu steps). × hides it 30 days; phone icon in the top bar reopens it; hidden once installed; returns if uninstalled.
+- `manifest.webmanifest`: added `id`, `categories`, separate "any" and "maskable" icons, and long-press shortcuts to each recipe.
+- README: new "Phone app and offline" section; adding-a-recipe steps mention the shortcut and `install.js`.
+
+## 2026-10-28
+- Background music with a play/pause button on every page (`music.js`).

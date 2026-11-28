@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>You're offline · Mohanika's Kitchen</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3f7a19">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="images/icon-180.png">
+<style>
+/* Shown by sw.js when there is no signal and the page asked for was never opened on this phone.
+   Lists the recipes that ARE saved, so cooking can carry on. No web fonts: they need the network. */
+:root{--bg:#f6f7f2;--surface:#fff;--fg:#1d221c;--muted:#5d665a;--line:#dfe3d6;--corn:#f2b705;--lime:#3f7a19;--chili:#c4391c;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--bg:#141812;--surface:#1d231a;--fg:#eef1e8;--muted:#a3ad9d;--line:#323b2d;--corn:#f5c531;--lime:#8fcf5a;--chili:#ff7a57;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif;
+  padding:calc(40px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 40px max(20px,env(safe-area-inset-left,0px))}
+main{max-width:520px;margin:0 auto}
+.dots{display:flex;gap:7px;margin-bottom:18px}.dots i{width:14px;height:19px;border-radius:50%;background:var(--corn)}
+.dots i:nth-child(2){background:var(--chili);transform:translateY(-5px)}
+h1{font-size:2rem;line-height:1.1;margin:0 0 10px}
+p{color:var(--muted);margin:0 0 18px}
+h2{font-size:1.05rem;margin:26px 0 10px}
+ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+a.r{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--fg);text-decoration:none;font-weight:700}
+a.r:hover,a.r:focus-visible{border-color:var(--lime)}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:11px 20px;background:var(--lime);color:#fff;cursor:pointer}
+@media (prefers-color-scheme: dark){button{color:#141812}}
+#none{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  <h1>You're offline</h1>
+  <p>This page hasn't been saved on this phone yet. Recipes you've opened before still work without a signal.</p>
+  <button type="button" onclick="location.reload()">Try again</button>
+  <h2>Saved on this phone</h2>
+  <ul id="list"></ul>
+  <p id="none">No recipes saved yet. Open a recipe once while you're online and it will be here next time.</p>
+</main>
+<script>
+// Read the pages sw.js saved and list them by their <title>.
+(async () => {
+  const list = document.getElementById("list"), none = document.getElementById("none");
+  const found = [];
+  try {
+    for (const name of await caches.keys()) {
+      if (!name.startsWith("mk-")) continue;
+      const c = await caches.open(name);
+      for (const req of await c.keys()) {
+        const path = new URL(req.url).pathname;
+        if (!/\.html$|\/$/.test(path) || /offline\.html$/.test(path)) continue;
+        const res = await c.match(req);
+        const m = (await res.text()).match(/<title>([^<]*)<\/title>/i);
+        const title = m ? m[1].split(/ [·|–-] /)[0].trim() : path;
+        found.push({ url: req.url, title: /\/$/.test(path) ? "All recipes (home)" : title });
+      }
+    }
+  } catch (e) {}
+  found.sort((a, b) => (a.title.startsWith("All") ? -1 : b.title.startsWith("All") ? 1 : a.title.localeCompare(b.title)));
+  for (const f of found) {
+    const li = document.createElement("li"), a = document.createElement("a");
+    a.className = "r"; a.href = f.url; a.textContent = f.title;
+    li.appendChild(a); list.appendChild(li);
+  }
+  if (!found.length) none.style.display = "block";
+})();
+window.addEventListener("online", () => location.reload());
+</script>
+</body>
+</html>

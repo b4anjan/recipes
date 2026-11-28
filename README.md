@@ -15,7 +15,7 @@ Simple, fresh recipes by **Mohan Karki**, built to cook from your phone.
 ## What each recipe page does
 
 - **Start cooking**: highlights the current step right on the page; tap **Done** to move to the next one (keeps the screen awake)
-- **Timers**: tap to start; several can run at once. When one finishes, a full-screen alarm rings (sound, and vibration on Android) until you tap **Stop alarm**, and a phone notification appears (Android browsers; on iPhone after adding the site to the Home Screen). `sw.js` only handles these notifications and does no caching
+- **Timers**: tap to start; several can run at once. When one finishes, a full-screen alarm rings (sound, and vibration on Android) until you tap **Stop alarm**, and a phone notification appears (Android browsers; on iPhone after adding the site to the Home Screen). `sw.js` shows these notifications
 - **Heat and stirring** (keema, chili oil): every step shows the stove heat level, how often to stir, and a minute-by-minute "what to do when" timeline; timers chime when it is time to stir or change the heat
 - **Servings and units**: scale every amount, switch between US and metric
 - **Style and heat** (keema): switch Indian/Nepali style and Mild/Medium/Spicy; ingredients and steps update to match
@@ -24,11 +24,19 @@ Simple, fresh recipes by **Mohan Karki**, built to cook from your phone.
 
 Each page is a single HTML file with no build step, so it also works when opened straight from a download.
 
+## Phone app and offline
+
+- **Install**: `install.js` (on every page) shows a banner at the top. Android Chrome, Brave, Edge and Samsung Internet: **Install** opens the browser's own install dialog. iPhone and iPad: steps for Share → Add to Home Screen. Android Firefox: steps for the ⋮ menu. **×** hides the banner for 30 days; the phone icon next to Share (or Recipes on the home page) brings it back any time. Nothing shows once the app is installed or when it is opened from the home-screen icon. If the app is uninstalled, the banner comes back.
+- **Offline**: `sw.js` loads every page from the network first, so nobody sees an old copy while online, and saves each page that is opened. With no signal, saved pages open as normal; a page never opened shows `offline.html`, which lists the recipes saved on that phone. On slow Wi-Fi, a saved page opens after 4 seconds instead of waiting. Photos from other websites and the music are not saved.
+- **Manifest**: `manifest.webmanifest` sets the app name, icons (separate "any" and "maskable" entries) and long-press shortcuts to each recipe on Android. When adding a recipe, add it to `shortcuts` too.
+- After changing `sw.js`, bump `CACHE` (for example `mk-v1` → `mk-v2`) so phones drop the old saved copies.
+
 ## Adding a recipe
 
 1. Copy `corn-salsa.html` to a new file, for example `guacamole.html`.
 2. Edit the `ING` (ingredients) and `STEPS` arrays near the bottom, plus the title and intro text.
-3. Add a card for it in `index.html` under **Recipes**.
+3. Add a card for it in `index.html` under **Recipes**, and a shortcut for it in `manifest.webmanifest`.
+   Keep `<script src="install.js" defer></script>` before `music.js` at the bottom of the page.
 4. Commit and push. GitHub Pages updates within a minute or two.
 
 ## Credits
